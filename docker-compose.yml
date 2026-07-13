@@ -1,0 +1,25 @@
+# Bodalink local PostgreSQL for the API server.
+# Usage:  docker compose up -d
+# Then set in bodalink-server/.env:
+#   DATABASE_URL=postgresql://bodalink:bodalink@localhost:5432/bodalink
+services:
+  postgres:
+    image: postgres:16
+    container_name: bodalink-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bodalink
+      POSTGRES_PASSWORD: bodalink
+      POSTGRES_DB: bodalink
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bodalink']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
