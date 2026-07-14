@@ -56,6 +56,20 @@ export default function TrackRidePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, id, ride?.rider?.id]);
 
+  // Poll for live updates (works with or without WebSocket).
+  useEffect(() => {
+    const t = setInterval(async () => {
+      try {
+        const d = await api(`/api/rides/${id}`);
+        setRide(d.ride);
+        if (d.ride.rider) setRiderPos({ lat: d.ride.rider.lat, lng: d.ride.rider.lng });
+      } catch {
+        /* ignore */
+      }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [id]);
+
   async function cancel() {
     await api(`/api/rides/${id}/cancel`, { method: 'POST' });
     setRide((r: any) => ({ ...r, status: 'cancelled' }));

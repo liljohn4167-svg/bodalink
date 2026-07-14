@@ -129,26 +129,30 @@ NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=   # optional; enables Google Maps
 
 ---
 
-## Deployment
+## Deployment (card-free, serverless)
 
-### Frontend (Vercel) — `bodalink-web`
-- Framework: **Next.js** (auto-detected).
-- Build command: `npm run build` · Output: `.next` (managed by Vercel).
-- Environment: `NEXT_PUBLIC_API_URL` = your deployed API URL.
+The app is split into two Vercel projects (both free / Hobby, **no card required**):
 
-### Backend (Render / Railway) — `bodalink-server`
-- Build: `npm install && npm run build` · Start: `npm run start`.
-- Add a **PostgreSQL** instance and set `DATABASE_URL`. Set `JWT_SECRET`, `CORS_ORIGIN`.
-- A `render.yaml` is included for one-click deploy.
-- WebSocket (`/ws`) is supported on Render/Railway.
+### 1. Database — Neon or Supabase (free Postgres, no card)
+- Create a free project and copy the **connection string** into `DATABASE_URL`.
+- The server uses `pg` and works with any Postgres URL.
 
-### One-click
+### 2. API — `bodalink-server` (Vercel serverless functions)
+- Deploy as a Vercel project with **root directory `bodalink-server`**.
+- `api/index.ts` exports the Express app as a serverless function.
+- Env: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (your web URL).
+- Realtime uses **polling** (the WebSocket server is omitted on serverless).
 
-[![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+### 3. Web — `bodalink-web` (Vercel, Next.js)
+- Deploy as a Vercel project with **root directory `bodalink-web`**.
+- Env: `NEXT_PUBLIC_API_URL` = your API project URL.
 
-After deploying, run `npm run seed` against the production database to create the admin/client/rider
-accounts (or call the signup endpoint).
+### Seed production data
+After deploy, run `npm run seed` locally with `DATABASE_URL` pointed at the production DB
+(or call `POST /api/auth/signup` to create accounts).
+
+> Alternative (stateful, needs a card): the included `render.yaml` deploys the full
+> Express + WebSocket service + Postgres on Render.
 
 ---
 

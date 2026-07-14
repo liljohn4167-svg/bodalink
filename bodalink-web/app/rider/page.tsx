@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { Wallet, Inbox, ListOrdered, Navigation, Radio, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFetch } from '@/lib/hooks';
-import { connectSocket, sendLocation } from '@/lib/socket';
+import { connectSocket } from '@/lib/socket';
+import { api } from '@/lib/api';
 import { money } from '@/lib/format';
 import { PageHeader, StatCard, Card, Spinner, StatusBadge, EmptyState } from '@/components/ui';
 import { OnlineToggle } from '@/components/OnlineToggle';
@@ -50,7 +51,7 @@ export default function RiderHome() {
       const nlng = p.lng + (drop.lng - p.lng) * 0.15 + (Math.random() - 0.5) * 0.001;
       posRef.current = { lat: nlat, lng: nlng };
       setRiderPos({ lat: nlat, lng: nlng });
-      sendLocation(nlat, nlng, current.id);
+      api('/api/tracking/location', { method: 'POST', body: { lat: nlat, lng: nlng, rideId: current.id } }).catch(() => {});
     }, 2500);
     return () => clearInterval(id);
   }, [sim, current]);

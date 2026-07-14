@@ -51,6 +51,20 @@ export default function ChatScreen() {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Poll for new messages (works with or without WebSocket).
+  useEffect(() => {
+    if (!peer || !token) return;
+    const t = setInterval(async () => {
+      try {
+        const d = await api(`/api/chat/${peer.id}`);
+        setMessages(d.messages || []);
+      } catch {
+        /* ignore */
+      }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [peer, token]);
+
   async function openPeer(p: any) {
     setPeer(p);
     const d = await api(`/api/chat/${p.id}`);
